@@ -114,15 +114,44 @@ def sync_repo(repo: Path, root: Path) -> list[str]:
     return logs
 
 
-def discover_local_repos(scan_roots: list[Path], max_depth: int = 4) -> list[Path]:
+SKIP_DIR_NAMES = {
+    ".git",
+    ".claude",
+    ".cursor",
+    ".agents",
+    "node_modules",
+    "target",
+    "dist",
+    ".venv",
+    "__pycache__",
+    "worktrees",
+}
+
+
+def is_git_root(path: Path) -> bool:
+    git = path / ".git"
+    if not git.exists():
+        return False
+    try:
+        subprocess.run(
+            ["git", "-C", str(path), "rev-parse", "--show-toplevel"],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        return False
+    return True
+
+
+def discover_local_repos(scan_roots: list[Path], max_depth: int = 3) -> list[Path]:
     found: list[Path] = []
     seen: set[Path] = set()
 
     def walk(base: Path, depth: int) -> None:
         if depth > max_depth or not base.is_dir():
             return
-        git = base / ".git"
-        if git.exists():
+        if is_git_root(base):
             norm = base.resolve()
             if norm not in seen and ELARA_REPO_RE.search(str(norm)):
                 seen.add(norm)
@@ -133,7 +162,7 @@ def discover_local_repos(scan_roots: list[Path], max_depth: int = 4) -> list[Pat
         except OSError:
             return
         for child in children:
-            if child.name in {".git", "node_modules", "target", "dist", ".venv", "__pycache__"}:
+            if child.name in SKIP_DIR_NAMES:
                 continue
             walk(child, depth + 1)
 
