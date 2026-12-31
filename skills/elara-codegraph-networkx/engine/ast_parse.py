@@ -649,8 +649,14 @@ def parse_javascript(path: Path) -> list[FunctionIR]:
     Raises when node or esprima is missing, so a run can never silently fall back to the regex walker."""
     import subprocess
 
-    r = subprocess.run(["node", str(_JS_EXTRACT), str(path)], capture_output=True, text=True, encoding="utf-8")
+    fix = f"run `npm install` in {_JS_EXTRACT.parent}"
+    try:
+        r = subprocess.run(["node", str(_JS_EXTRACT), str(path)], capture_output=True, text=True, encoding="utf-8")
+    except FileNotFoundError as e:
+        raise ParserMissing(f"JavaScript needs Node.js on the PATH; then {fix}") from e
     if r.returncode != 0:
+        if "esprima not found" in r.stderr:
+            raise ParserMissing(f"JavaScript needs the acorn parser: {fix}")
         raise RuntimeError(f"js_extract failed for {path}: {r.stderr.strip()[:400]}")
     out = []
     for fn in json.loads(r.stdout)["functions"]:
@@ -690,18 +696,28 @@ SKIP_DIRS = {
 }
 
 
-def walk_cone(root: Path) -> list[FunctionIR]:
+SOURCE_SUFFIXES = {".py", ".rs", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"}
+
+
+class ParserMissing(RuntimeError):
+    """The JavaScript parser is not installed. The run stops: a skipped language must not read as a clean one."""
+
+
+def walk_cone(root: Path, unread: list[str] | None = None) -> list[FunctionIR]:
+    """Every function under root, which is a folder or one file. A file that does not parse is added to unread."""
     fns: list[FunctionIR] = []
-    for p in sorted(root.rglob("*")):
-        if not p.is_file():
+    files = [root] if root.is_file() else sorted(p for p in root.rglob("*") if p.is_file())
+    for p in files:
+        if p != root and any(part in SKIP_DIRS for part in p.relative_to(root).parts):
             continue
-        if any(part in SKIP_DIRS for part in p.parts):
-            continue
-        if p.suffix.lower() in {".py", ".rs", ".ts", ".tsx"}:
+        if p.suffix.lower() in SOURCE_SUFFIXES:
             try:
                 fns.extend(parse_file(p))
-            except (SyntaxError, UnicodeDecodeError):
-                continue
+            except ParserMissing:
+                raise
+            except (SyntaxError, UnicodeDecodeError, RuntimeError) as e:
+                if unread is not None:
+                    unread.append(f"{p}: {str(e)[:200]}")
     return fns
 
 

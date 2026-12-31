@@ -48,6 +48,10 @@ python "${CLAUDE_SKILL_DIR}/scripts/run-codegraph.sh"
 
 Needs `networkx` and `z3-solver`. The full LRO math-verification lock is `engine/kernel.py` + `engine/kernel_spec.json` (3-node unrolling). Phase 1: `--prepare`. Phase 2 waits on the lock ID. Do not confirm in the same turn the lock is requested.
 
+## What a run reads
+
+`cli.py <folder or file>` reads `.py`, `.rs`, `.ts`, `.tsx`, `.js`, `.jsx`, `.mjs` and `.cjs`. JavaScript needs Node.js and one `npm install` in `engine/`; without them the run stops with exit 2 and says so. TypeScript and JSX go through a regex reader, so read the source before acting on an orphan there. Files that do not parse are listed under `unread` and make `complete` false. A cone with no functions exits 3: an empty graph proves nothing. A very large cone can run out of memory: a killed run is no result, so take a smaller folder.
+
 ## After the run
 
 Attach `hermes-skill-improvement-loop`. Measure → patch → log → commit.
