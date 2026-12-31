@@ -1,0 +1,10 @@
+{
+  "name": "elara-bitshift-codegraph",
+  "version": "1.0.0",
+  "description": "Lekola bit-shift arithmetic, ELARA codegraph (NetworkX+Z3), and LRO bitshift optimisation — skills and slash commands.",
+  "author": {
+    "name": "KDC Lekola"
+  },
+  "repository": "https://github.com/kgomotsok177-max/elara-bitshift-codegraph",
+  "skills": "./skills/"
+}

@@ -1,0 +1,2 @@
+# elara-bitshift-codegraph-plugin v1.0.0
+f5c8b46517b75230bd317d61d6688efaf6079691dac7b9e96a525b5313648dc6  elara-bitshift-codegraph-plugin-v1.0.0.zip

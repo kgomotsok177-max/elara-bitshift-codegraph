@@ -1,0 +1,22 @@
+{
+  "name": "elara-bitshift-codegraph",
+  "version": "1.0.0",
+  "description": "Lekola bit-shift arithmetic, ELARA NetworkX+Z3 codegraph, and LRO bitshift optimisation skills with slash commands. Portable Cursor plugin for GitHub install.",
+  "author": {
+    "name": "KDC Lekola",
+    "email": "code@lekola.ai"
+  },
+  "keywords": [
+    "elara",
+    "lekola",
+    "bit-shift",
+    "codegraph",
+    "networkx",
+    "z3",
+    "lro",
+    "rust",
+    "formal-methods"
+  ],
+  "commands": "commands/",
+  "skills": "skills/"
+}
