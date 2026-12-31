@@ -80,6 +80,7 @@ Reload Cursor / restart Claude Code and Codex after install.
 ## GitHub
 
 Repository: `https://github.com/kgomotsok177-max/elara-bitshift-codegraph`  
+**Plugin catalog (all ELARA plugins):** [kgomotsok177-max/elara → PLUGINS.md](https://github.com/kgomotsok177-max/elara/blob/main/PLUGINS.md)  
 Release zip: build with `Compress-Archive` into `dist/` (see `SHA256SUMS.txt`).
 
 ## Provenance
